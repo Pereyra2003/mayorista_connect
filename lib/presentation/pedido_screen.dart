@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../domain/bodega_model.dart';
 import '../data/pedido_repository.dart';
 import '../data/bodega_repository.dart';
+import '../core/services/background_sync_service.dart';
 
 class PedidoScreen extends StatefulWidget {
   final Bodega bodega;
@@ -134,6 +135,9 @@ class _PedidoScreenState extends State<PedidoScreen> with WidgetsBindingObserver
 
       // Actualizar el saldo deudor de la bodega
       await BodegaRepository.instance.actualizarSaldo(widget.bodega.id, total);
+      
+      // Programar sincronización en background de Firestore cuando vuelva internet
+      BackgroundSyncService.instance.scheduleOfflineSyncTask();
 
       if (!mounted) return;
 

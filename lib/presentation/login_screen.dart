@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../main.dart'; // Para navegar al Dashboard
+import '../main.dart';
 import 'supervisor_screen.dart';
 import 'chofer_screen.dart';
+import '../data/notification_service.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -26,12 +27,19 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _login() async {
     if (_formKey.currentState!.validate()) {
+      // 1. Guardar preferencias de sesión
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('usuario_rol', _selectedRole);
+      await prefs.setString('usuario_nombre', _rucController.text);
       await prefs.setString('ultimo_login', DateTime.now().toIso8601String());
 
+      // Suscribir al topic del rol
+      await NotificationService.instance.subscribeToRoleTopic(_selectedRole);
+
+      // 2. Validación de estado antes de usar el BuildContext
       if (!mounted) return;
 
+      // 3. Navegación basada en rol
       if (_selectedRole == 'Preventista de Campo') {
         Navigator.pushReplacement(
           context,
@@ -61,7 +69,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
@@ -71,7 +79,7 @@ class _LoginScreenState extends State<LoginScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Logo o Título
+                // Logo Corporativo
                 const Icon(
                   Icons.storefront,
                   size: 80,
@@ -103,13 +111,17 @@ class _LoginScreenState extends State<LoginScreen> {
                   controller: _rucController,
                   decoration: InputDecoration(
                     labelText: 'RUC o Usuario',
-                    prefixIcon: const Icon(Icons.person),
+                    prefixIcon: const Icon(Icons.person, color: Color(0xFF0D47A1)),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: Color(0xFF0D47A1), width: 2),
+                    ),
                   ),
                   validator: (value) {
-                    if (value == null || value.isEmpty) {
+                    if (value == null || value.trim().isEmpty) {
                       return 'Por favor ingrese su usuario o RUC';
                     }
                     return null;
@@ -123,7 +135,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   obscureText: _obscurePassword,
                   decoration: InputDecoration(
                     labelText: 'Contraseña',
-                    prefixIcon: const Icon(Icons.lock),
+                    prefixIcon: const Icon(Icons.lock, color: Color(0xFF0D47A1)),
                     suffixIcon: IconButton(
                       icon: Icon(
                         _obscurePassword ? Icons.visibility : Icons.visibility_off,
@@ -137,6 +149,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: Color(0xFF0D47A1), width: 2),
                     ),
                   ),
                   validator: (value) {
@@ -152,10 +168,14 @@ class _LoginScreenState extends State<LoginScreen> {
                 DropdownButtonFormField<String>(
                   value: _selectedRole, // ignore: deprecated_member_use
                   decoration: InputDecoration(
-                    labelText: 'Rol',
-                    prefixIcon: const Icon(Icons.badge),
+                    labelText: 'Rol Corporativo',
+                    prefixIcon: const Icon(Icons.badge, color: Color(0xFF0D47A1)),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: Color(0xFF0D47A1), width: 2),
                     ),
                   ),
                   items: _roles.map((role) {
@@ -165,9 +185,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     );
                   }).toList(),
                   onChanged: (value) {
-                    setState(() {
-                      _selectedRole = value!;
-                    });
+                    if (value != null) {
+                      setState(() {
+                        _selectedRole = value;
+                      });
+                    }
                   },
                 ),
                 const SizedBox(height: 32),
@@ -179,6 +201,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF0D47A1),
                       foregroundColor: Colors.white,
+                      elevation: 2,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),

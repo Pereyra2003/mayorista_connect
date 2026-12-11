@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'login_screen.dart';
+import '../data/notification_service.dart';
 
 class ChoferScreen extends StatefulWidget {
   const ChoferScreen({super.key});
@@ -71,7 +72,14 @@ class _ChoferScreenState extends State<ChoferScreen> {
       setState(() {
         entrega['liquidado'] = true;
       });
+      
+      await NotificationService.instance.mostrarNotificacion(
+        'Entrega Liquidada',
+        'Guía confirmada en ${entrega['bodega']}.',
+      );
+      
       if (!mounted) return;
+      
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Entrega a ${entrega['bodega']} liquidada correctamente.'),

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "860073879256",
+    "project_id": "mayorista-connect-piura",
+    "storage_bucket": "mayorista-connect-piura.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:860073879256:android:39bb55f6a2b16e629999ad",
+        "android_client_info": {
+          "package_name": "com.unp.mayoristaconnect.mayorista_connect"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA7gOpxbm4-Sc9dvWZaSjFJ988S2CwYsng"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

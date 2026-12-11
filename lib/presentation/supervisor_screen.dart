@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'login_screen.dart';
+import '../data/notification_service.dart';
 
 class SupervisorScreen extends StatefulWidget {
   const SupervisorScreen({super.key});
@@ -33,15 +34,25 @@ class _SupervisorScreenState extends State<SupervisorScreen> {
     {'nombre': 'Luis Mendoza', 'meta': 2500.0, 'vendido': 1900.0},
   ];
 
-  void _gestionarAprobacion(String id, bool aprobar, String bodega) {
+  void _gestionarAprobacion(String id, bool aprobar, String bodega) async {
     setState(() {
       _aprobaciones.removeWhere((item) => item['id'] == id);
     });
+    
+    final mensaje = aprobar
+        ? 'Excepción aprobada para $bodega.'
+        : 'Pedido rechazado para $bodega.';
+        
+    await NotificationService.instance.mostrarNotificacion(
+      aprobar ? 'Excepción Aprobada' : 'Excepción Rechazada',
+      mensaje,
+    );
+    
+    if (!mounted) return;
+    
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(aprobar
-            ? 'Excepción aprobada para $bodega.'
-            : 'Pedido rechazado para $bodega.'),
+        content: Text(mensaje),
         backgroundColor: aprobar ? Colors.green : Colors.red,
       ),
     );
